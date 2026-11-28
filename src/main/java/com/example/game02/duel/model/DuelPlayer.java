@@ -27,8 +27,10 @@ public class DuelPlayer implements Serializable {
     this.normalSummonedThisTurn = false;
   }
 
-  public void draw() {
-    hand.add(deck.draw());
+  public Card draw() {
+    Card card = deck.draw();
+    hand.add(card);
+    return card;
   }
 
   public boolean canDraw() {
