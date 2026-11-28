@@ -2,6 +2,8 @@ package com.example.game02.duel.model;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import com.example.game02.card.model.Card;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -24,6 +26,46 @@ public class DuelState {
     this.phase = Phase.DRAW;
     this.winner = null;
     this.logs = new ArrayList<>();
+  }
+
+  public DuelPlayer getPlayer(PlayerSide side) {
+    return side == PlayerSide.PLAYER ? player : cpu;
+  }
+
+  public DuelPlayer getOpponent(PlayerSide side) {
+    return getPlayer(side.opponent());
+  }
+
+  public void start(PlayerSide firstTurnPlayer) {
+    this.turnPlayer = firstTurnPlayer;
+    this.phase = Phase.DRAW;
+    this.winner = null;
+    addLog("デュエル開始");
+  }
+
+  public void draw(PlayerSide side) {
+    DuelPlayer duelPlayer = getPlayer(side);
+
+    if (!duelPlayer.canDraw()) {
+      PlayerSide winnerSide = side.opponent();
+      this.winner = winnerSide;
+      addLog(side.getDisplayName() + "はデッキからカードを引けない");
+      addLog(winnerSide.getDisplayName() + "の勝利");
+      return;
+    }
+
+    Card drawnCard = duelPlayer.draw();
+
+    if (side == PlayerSide.PLAYER) {
+      addLog(side.getDisplayName() + "はカードを1枚ドローした: " + drawnCard.getName());
+    } else {
+      addLog(side.getDisplayName() + "はカードを1枚ドローした");
+    }
+  }
+
+  public void startMainPhase() {
+    this.phase = Phase.MAIN;
+    addLog(turnPlayer.getDisplayName() + "のターン");
   }
 
   /// ゲーム終了かどうか

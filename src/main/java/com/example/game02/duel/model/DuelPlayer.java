@@ -27,14 +27,18 @@ public class DuelPlayer implements Serializable {
     this.normalSummonedThisTurn = false;
   }
 
-  public Card draw() {
-    Card card = deck.draw();
-    hand.add(card);
-    return card;
+  public void shuffleDeck() {
+    this.deck.shuffle();
   }
 
   public boolean canDraw() {
     return !deck.isEmpty();
+  }
+
+  public Card draw() {
+    Card card = deck.draw();
+    hand.add(card);
+    return card;
   }
 
   /// モンスターゾーンが空かどうか
