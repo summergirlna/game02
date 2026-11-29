@@ -2,7 +2,6 @@ package com.example.game02.duel.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.junit.jupiter.api.Assertions.*;
 
 import com.example.game02.card.repository.CardRepository;
 import com.example.game02.duel.exception.InvalidDuelActionException;
@@ -10,10 +9,7 @@ import com.example.game02.duel.model.BattlePosition;
 import com.example.game02.duel.model.DuelState;
 import com.example.game02.duel.model.Phase;
 import com.example.game02.duel.model.PlayerSide;
-import com.example.game02.duel.rule.DrawRule;
-import com.example.game02.duel.rule.DuelSetupRule;
-import com.example.game02.duel.rule.SummonRule;
-import com.example.game02.duel.rule.TurnRule;
+import com.example.game02.duel.rule.*;
 import org.junit.jupiter.api.Test;
 
 class DuelServiceTest {
@@ -23,8 +19,9 @@ class DuelServiceTest {
   private final DuelSetupRule duelSetupRule = new DuelSetupRule(drawRule);
   private final SummonRule summonRule = new SummonRule();
   private final TurnRule turnRule = new TurnRule(drawRule);
+  private final BattleRule battleRule = new BattleRule();
   private final DuelService duelService =
-      new DuelService(cardRepository, duelSetupRule, summonRule, turnRule);
+      new DuelService(cardRepository, duelSetupRule, summonRule, turnRule, battleRule);
 
   @Test
   void startDuel_createsInitialDuelState() {
@@ -134,5 +131,81 @@ class DuelServiceTest {
 
     assertThatThrownBy(() -> duelService.endTurn(duelState, PlayerSide.CPU))
         .isInstanceOf(InvalidDuelActionException.class);
+  }
+
+  @Test
+  void attackDirectly_damagesOpponentLifePoint() {
+    DuelState duelState = duelService.startDuel();
+
+    duelService.summon(duelState, PlayerSide.PLAYER, 0, 0, BattlePosition.ATTACK);
+    duelState.setPhase(Phase.BATTLE);
+
+    int beforeLifePoint = duelState.getCpu().getLifePoint().value();
+    int attack = duelState.getPlayer().getMonsterZone().get(0).getCard().getAttack().value();
+
+    duelService.attackDirectly(duelState, PlayerSide.PLAYER, 0);
+
+    assertThat(duelState.getCpu().getLifePoint().value()).isEqualTo(beforeLifePoint - attack);
+  }
+
+  @Test
+  void attackDirectly_marksMonsterAsAttacked() {
+    DuelState duelState = duelService.startDuel();
+
+    duelService.summon(duelState, PlayerSide.PLAYER, 0, 0, BattlePosition.ATTACK);
+    duelState.setPhase(Phase.BATTLE);
+
+    duelService.attackDirectly(duelState, PlayerSide.PLAYER, 0);
+
+    assertThat(duelState.getPlayer().getMonsterZone().get(0).isAttackedThisTurn()).isTrue();
+  }
+
+  @Test
+  void attackDirectly_cannotAttackTwiceWithSameMonster() {
+    DuelState duelState = duelService.startDuel();
+
+    duelService.summon(duelState, PlayerSide.PLAYER, 0, 0, BattlePosition.ATTACK);
+    duelState.setPhase(Phase.BATTLE);
+
+    duelService.attackDirectly(duelState, PlayerSide.PLAYER, 0);
+
+    assertThatThrownBy(() -> duelService.attackDirectly(duelState, PlayerSide.PLAYER, 0))
+            .isInstanceOf(InvalidDuelActionException.class);
+  }
+
+  @Test
+  void attackDirectly_defensePositionMonsterCannotAttack() {
+    DuelState duelState = duelService.startDuel();
+
+    duelService.summon(duelState, PlayerSide.PLAYER, 0, 0, BattlePosition.DEFENSE);
+    duelState.setPhase(Phase.BATTLE);
+
+    assertThatThrownBy(() -> duelService.attackDirectly(duelState, PlayerSide.PLAYER, 0))
+            .isInstanceOf(InvalidDuelActionException.class);
+  }
+
+  @Test
+  void attackDirectly_cannotAttackOutsideBattlePhase() {
+    DuelState duelState = duelService.startDuel();
+
+    duelService.summon(duelState, PlayerSide.PLAYER, 0, 0, BattlePosition.ATTACK);
+
+    assertThatThrownBy(() -> duelService.attackDirectly(duelState, PlayerSide.PLAYER, 0))
+            .isInstanceOf(InvalidDuelActionException.class);
+  }
+
+  @Test
+  void attackDirectly_cannotDirectAttackWhenOpponentHasMonster() {
+    DuelState duelState = duelService.startDuel();
+
+    duelService.summon(duelState, PlayerSide.PLAYER, 0, 0, BattlePosition.ATTACK);
+    duelService.endTurn(duelState, PlayerSide.PLAYER);
+    duelService.summon(duelState, PlayerSide.CPU, 0, 0, BattlePosition.ATTACK);
+    duelService.endTurn(duelState, PlayerSide.CPU);
+
+    duelState.setPhase(Phase.BATTLE);
+
+    assertThatThrownBy(() -> duelService.attackDirectly(duelState, PlayerSide.PLAYER, 0))
+            .isInstanceOf(InvalidDuelActionException.class);
   }
 }
