@@ -2,6 +2,9 @@ package com.example.game02.duel.service;
 
 import com.example.game02.card.repository.CardRepository;
 import com.example.game02.duel.model.*;
+import com.example.game02.duel.rule.DuelSetupRule;
+import com.example.game02.duel.rule.SummonRule;
+import com.example.game02.duel.rule.TurnRule;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -10,9 +13,12 @@ import org.springframework.stereotype.Service;
 public class DuelService {
 
   private final CardRepository cardRepository;
+  private final DuelSetupRule duelSetupRule;
+  private final SummonRule summonRule;
+  private final TurnRule turnRule;
 
   public DuelState startDuel() {
-    return DuelFactory.start(
+    return duelSetupRule.setup(
         cardRepository.createStarterDeck(), cardRepository.createStarterDeck());
   }
 
@@ -22,10 +28,10 @@ public class DuelService {
       int handIndex,
       int monsterZoneIndex,
       BattlePosition position) {
-    duelState.summon(side, handIndex, monsterZoneIndex, position);
+    summonRule.summon(duelState, side, handIndex, monsterZoneIndex, position);
   }
 
   public void endTurn(DuelState duelState, PlayerSide side) {
-    duelState.endTurn(side);
+    turnRule.endTurn(duelState, side);
   }
 }

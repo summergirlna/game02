@@ -10,12 +10,21 @@ import com.example.game02.duel.model.BattlePosition;
 import com.example.game02.duel.model.DuelState;
 import com.example.game02.duel.model.Phase;
 import com.example.game02.duel.model.PlayerSide;
+import com.example.game02.duel.rule.DrawRule;
+import com.example.game02.duel.rule.DuelSetupRule;
+import com.example.game02.duel.rule.SummonRule;
+import com.example.game02.duel.rule.TurnRule;
 import org.junit.jupiter.api.Test;
 
 class DuelServiceTest {
 
   private final CardRepository cardRepository = new CardRepository();
-  private final DuelService duelService = new DuelService(cardRepository);
+  private final DrawRule drawRule = new DrawRule();
+  private final DuelSetupRule duelSetupRule = new DuelSetupRule(drawRule);
+  private final SummonRule summonRule = new SummonRule();
+  private final TurnRule turnRule = new TurnRule(drawRule);
+  private final DuelService duelService =
+      new DuelService(cardRepository, duelSetupRule, summonRule, turnRule);
 
   @Test
   void startDuel_createsInitialDuelState() {
@@ -124,6 +133,6 @@ class DuelServiceTest {
     DuelState duelState = duelService.startDuel();
 
     assertThatThrownBy(() -> duelService.endTurn(duelState, PlayerSide.CPU))
-            .isInstanceOf(InvalidDuelActionException.class);
+        .isInstanceOf(InvalidDuelActionException.class);
   }
 }
