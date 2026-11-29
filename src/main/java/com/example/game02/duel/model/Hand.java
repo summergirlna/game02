@@ -1,6 +1,7 @@
 package com.example.game02.duel.model;
 
 import com.example.game02.card.model.Card;
+import com.example.game02.duel.exception.InvalidDuelActionException;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
@@ -40,7 +41,7 @@ public class Hand implements Serializable {
 
   private void validateIndex(int index) {
     if (index < 0 || index >= cards.size()) {
-      throw new IllegalArgumentException("Invalid hand index: " + index);
+      throw new InvalidDuelActionException("手札の位置が不正です: " + index);
     }
   }
 }

@@ -1,5 +1,6 @@
 package com.example.game02.duel.model;
 
+import com.example.game02.duel.exception.InvalidDuelActionException;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
@@ -37,7 +38,7 @@ public class MonsterZone implements Serializable {
     }
 
     if (zones.get(index) != null) {
-      throw new IllegalStateException("Monster zone is already occupied: " + index);
+      throw new InvalidDuelActionException("モンスターゾーンはすでに埋まっています: " + index);
     }
 
     zones.set(index, monster);
@@ -49,7 +50,7 @@ public class MonsterZone implements Serializable {
     FieldMonster monster = zones.get(index);
 
     if (monster == null) {
-      throw new IllegalStateException("Monster zone is empty: " + index);
+      throw new InvalidDuelActionException("モンスターゾーンは空です: " + index);
     }
 
     zones.set(index, null);
@@ -74,7 +75,7 @@ public class MonsterZone implements Serializable {
 
   private void validateIndex(int index) {
     if (index < 0 || index >= SIZE) {
-      throw new IllegalArgumentException("Invalid monster zone index: " + index);
+      throw new InvalidDuelActionException("モンスターゾーンの位置が不正です: " + index);
     }
   }
 }

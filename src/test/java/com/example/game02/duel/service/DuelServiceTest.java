@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.example.game02.card.repository.CardRepository;
+import com.example.game02.duel.exception.InvalidDuelActionException;
 import com.example.game02.duel.model.BattlePosition;
 import com.example.game02.duel.model.DuelState;
 import com.example.game02.duel.model.Phase;
@@ -71,7 +72,7 @@ class DuelServiceTest {
 
     assertThatThrownBy(
             () -> duelService.summon(duelState, PlayerSide.PLAYER, 0, 1, BattlePosition.ATTACK))
-            .isInstanceOf(IllegalStateException.class);
+        .isInstanceOf(InvalidDuelActionException.class);
   }
 
   @Test
@@ -80,6 +81,6 @@ class DuelServiceTest {
 
     assertThatThrownBy(
             () -> duelService.summon(duelState, PlayerSide.CPU, 0, 0, BattlePosition.ATTACK))
-            .isInstanceOf(IllegalStateException.class);
+        .isInstanceOf(InvalidDuelActionException.class);
   }
 }
