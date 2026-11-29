@@ -24,4 +24,8 @@ public class DuelService {
       BattlePosition position) {
     duelState.summon(side, handIndex, monsterZoneIndex, position);
   }
+
+  public void endTurn(DuelState duelState, PlayerSide side) {
+    duelState.endTurn(side);
+  }
 }

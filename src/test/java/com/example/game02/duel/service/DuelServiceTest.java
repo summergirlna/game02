@@ -83,4 +83,47 @@ class DuelServiceTest {
             () -> duelService.summon(duelState, PlayerSide.CPU, 0, 0, BattlePosition.ATTACK))
         .isInstanceOf(InvalidDuelActionException.class);
   }
+
+  @Test
+  void endTurn_switchesTurnPlayer() {
+    DuelState duelState = duelService.startDuel();
+
+    duelService.endTurn(duelState, PlayerSide.PLAYER);
+
+    assertThat(duelState.getTurnPlayer()).isEqualTo(PlayerSide.CPU);
+    assertThat(duelState.getPhase()).isEqualTo(Phase.MAIN);
+  }
+
+  @Test
+  void endTurn_nextPlayerDrawsOneCard() {
+    DuelState duelState = duelService.startDuel();
+
+    int cpuHandSize = duelState.getCpu().getHand().size();
+    int cpuDeckSize = duelState.getCpu().getDeck().size();
+
+    duelService.endTurn(duelState, PlayerSide.PLAYER);
+
+    assertThat(duelState.getCpu().getHand().size()).isEqualTo(cpuHandSize + 1);
+    assertThat(duelState.getCpu().getDeck().size()).isEqualTo(cpuDeckSize - 1);
+  }
+
+  @Test
+  void endTurn_resetsTurnFlags() {
+    DuelState duelState = duelService.startDuel();
+
+    duelService.summon(duelState, PlayerSide.PLAYER, 0, 0, BattlePosition.ATTACK);
+    assertThat(duelState.getPlayer().isNormalSummonedThisTurn()).isTrue();
+
+    duelService.endTurn(duelState, PlayerSide.PLAYER);
+
+    assertThat(duelState.getPlayer().isNormalSummonedThisTurn()).isFalse();
+  }
+
+  @Test
+  void endTurn_notTurnPlayerCannotEndTurn() {
+    DuelState duelState = duelService.startDuel();
+
+    assertThatThrownBy(() -> duelService.endTurn(duelState, PlayerSide.CPU))
+            .isInstanceOf(InvalidDuelActionException.class);
+  }
 }

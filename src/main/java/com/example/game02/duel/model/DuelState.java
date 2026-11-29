@@ -113,6 +113,29 @@ public class DuelState {
             + "で召喚した");
   }
 
+  public void endTurn(PlayerSide side) {
+    validateCanAct(side);
+
+    DuelPlayer currentPlayer = getPlayer(side);
+    currentPlayer.resetTurnFlags();
+
+    PlayerSide nextTurnPlayer = side.opponent();
+    this.turnPlayer = nextTurnPlayer;
+    this.phase = Phase.DRAW;
+
+    DuelPlayer nextPlayer = getPlayer(nextTurnPlayer);
+    nextPlayer.resetTurnFlags();
+
+    addLog(side.getDisplayName() + "はターンを終了した");
+    addLog(nextTurnPlayer.getDisplayName() + "のターン");
+
+    draw(nextTurnPlayer);
+
+    if (!isFinished()) {
+      this.phase = Phase.MAIN;
+    }
+  }
+
   private void validateCanAct(PlayerSide side) {
     if (isFinished()) {
       throw new InvalidDuelActionException("デュエルは終了しています");
