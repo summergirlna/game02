@@ -1,6 +1,7 @@
 package com.example.game02.duel.model;
 
 import com.example.game02.card.model.Card;
+import com.example.game02.card.model.MonsterCard;
 import java.io.Serializable;
 import java.util.List;
 import lombok.Getter;
@@ -68,5 +69,17 @@ public class DuelPlayer implements Serializable {
 
   public boolean isDefeated() {
     return this.lifePoint.isZero();
+  }
+
+  public void summon(
+      int handIndex, int monsterZoneIndex, MonsterCard monsterCard, BattlePosition position) {
+    Card removedCard = hand.remove(handIndex);
+
+    if (!removedCard.getId().equals(monsterCard.getId())) {
+      throw new IllegalStateException("手札から取り除いたカードが召喚対象と一致しません");
+    }
+
+    monsterZone.summon(monsterZoneIndex, new FieldMonster(monsterCard, position));
+    markNormalSummoned();
   }
 }

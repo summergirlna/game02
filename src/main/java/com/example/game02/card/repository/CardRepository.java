@@ -76,6 +76,7 @@ public class CardRepository {
       return MonsterCard.builder()
           .id(data.id())
           .name(data.name())
+          .cardType(CardType.MONSTER)
           .description(data.description())
           .level(new Level(data.level()))
           .attribute(data.attribute())

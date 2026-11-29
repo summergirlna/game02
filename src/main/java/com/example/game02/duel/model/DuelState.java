@@ -1,9 +1,9 @@
 package com.example.game02.duel.model;
 
+import com.example.game02.card.model.Card;
+import com.example.game02.card.model.MonsterCard;
 import java.util.ArrayList;
 import java.util.List;
-
-import com.example.game02.card.model.Card;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -88,5 +88,48 @@ public class DuelState {
   /// ログを追加する
   public void addLog(String message) {
     logs.add(message);
+  }
+
+  public void summon(
+      PlayerSide side, int handIndex, int monsterZoneIndex, BattlePosition position) {
+    validateCanAct(side);
+    validateMainPhase();
+
+    DuelPlayer duelPlayer = getPlayer(side);
+
+    if (duelPlayer.isNormalSummonedThisTurn()) {
+      throw new IllegalStateException(side.getDisplayName() + "はこのターンすでに通常召喚しています。");
+    }
+
+    Card card = duelPlayer.getHand().get(handIndex);
+    if (!(card instanceof MonsterCard monsterCard)) {
+      throw new IllegalStateException("モンスターカードではありません: " + card.getName());
+    }
+
+    duelPlayer.summon(handIndex, monsterZoneIndex, monsterCard, position);
+
+    addLog(
+        side.getDisplayName()
+            + "は"
+            + monsterCard.getName()
+            + "を"
+            + position.getDisplayName()
+            + "で召喚した");
+  }
+
+  private void validateCanAct(PlayerSide side) {
+    if (isFinished()) {
+      throw new IllegalStateException("デュエルは終了しています");
+    }
+
+    if (turnPlayer != side) {
+      throw new IllegalStateException(side.getDisplayName() + "のターンではありません");
+    }
+  }
+
+  private void validateMainPhase() {
+    if (phase != Phase.MAIN) {
+      throw new IllegalStateException("メインフェイズではありません。");
+    }
   }
 }

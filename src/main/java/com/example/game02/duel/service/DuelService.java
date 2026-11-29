@@ -9,13 +9,19 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class DuelService {
 
-    private final CardRepository cardRepository;
+  private final CardRepository cardRepository;
 
-    public DuelState startDuel() {
-        return DuelFactory.start(
-                cardRepository.createStarterDeck(),
-                cardRepository.createStarterDeck()
-        );
+  public DuelState startDuel() {
+    return DuelFactory.start(
+        cardRepository.createStarterDeck(), cardRepository.createStarterDeck());
+  }
 
-    }
+  public void summon(
+      DuelState duelState,
+      PlayerSide side,
+      int handIndex,
+      int monsterZoneIndex,
+      BattlePosition position) {
+    duelState.summon(side, handIndex, monsterZoneIndex, position);
+  }
 }
